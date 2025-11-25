@@ -1,18 +1,16 @@
-# base_code
 
-A base_code project for initial development of any projects
-state management - bloc implemented
+# Base Code (Assessment Version)
 
+This repository also includes a version of the base code used for an **assessment project** I am completing for a company I aim to work for.
 
-## Getting Started
+## Purpose
 
-This project is a starting point for a Flutter application.
+This version demonstrates my development approach, coding style, and architectural structure using my personal base setup.
 
-A few resources to get you started if this is your first Flutter project:
+## Key Features
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+* Same core functionalities as my primary base code
+* Tailored adjustments depending on the assessment requirements
+* Clean, maintainable, and scalable architecture showcasing my Flutter development capabilities
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+If you're reviewing this for assessment purposes, this reflects how I build the foundation of my actual production applications.
