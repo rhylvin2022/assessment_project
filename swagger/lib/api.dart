@@ -38,5 +38,9 @@ part 'interceptors/logging_interceptor.dart';
 ///sample
 part 'api/get_sample_repository_api.dart';
 part 'model/sample_repository_response.dart';
+part 'model/info.dart';
+part 'model/sample_characters.dart';
+part 'model/location.dart';
+part 'model/origin.dart';
 
 ApiDefaultClient defaultApiClient = ApiDefaultClient();

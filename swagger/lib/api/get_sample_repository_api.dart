@@ -26,7 +26,8 @@ class GetSampleRepositoryAPI {
     // verify required params are set
 
     // create path and map variables
-    String path = "https://official-joke-api.appspot.com/random_joke"
+    // String path = "https://official-joke-api.appspot.com/random_joke"
+    String path = "https://rickandmortyapi.com/api/character"
         .replaceAll("{format}", "json");
 
     // query params

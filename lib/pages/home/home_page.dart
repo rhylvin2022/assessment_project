@@ -7,6 +7,10 @@ import 'package:base_code/widgets/primary_button.dart';
 import 'package:base_code/widgets/vertical_space.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+
+import 'package:swagger/api.dart';
 
 class HomePage extends BaseView {
   const HomePage({super.key});
@@ -16,8 +20,10 @@ class HomePage extends BaseView {
 }
 
 class HomePageState extends BaseViewState {
-  String setup = '';
-  String punchLine = '';
+  List<SampleCharacter> characters = [];
+  List<bool> expanded = [];
+  bool loading = true;
+
   @override
   Widget rootWidget(BuildContext context) => MultiBlocListener(
         listeners: [
@@ -26,64 +32,101 @@ class HomePageState extends BaseViewState {
             if (state is GetSampleBlocSuccess) {
               hideLoadingDialog(context);
               setState(() {
-                setup = state.response.setup!;
-                punchLine = state.response.punchline!;
+                characters = state.response.results!;
+                expanded = List<bool>.filled(characters.length, false);
+                loading = false;
               });
             }
           }),
         ],
         child: Scaffold(
           backgroundColor: AppColors.white,
-          body: Stack(
-            fit: StackFit.expand,
-            alignment: Alignment.center,
-            children: <Widget>[
-              Center(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    PrimaryButton(
-                      buttonText:
-                          '${AppLocalizations.of(context)!.translate("trigger_api")}',
-                      onPressed: () {
-                        showLoadingDialog(context);
-                        context.read<SampleBlocBloc>().add(GetSampleBloc());
-                      },
-                    ),
-                    VerticalSpace(),
-                    PrimaryButton(
-                      buttonText:
-                          '${AppLocalizations.of(context)!.translate("logout")}',
-                      onPressed: () {
-                        context
-                            .read<AuthenticationBloc>()
-                            .add(AuthenticationLogoutRequested());
-                      },
-                    ),
-                    VerticalSpace(),
-                    setup == ''
-                        ? Container()
-                        : Text(
-                            setup,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                                fontSize: 19,
-                                color: AppColors.primaryColor,
-                                fontFamily: "Satoshi-Bold"),
+          body: Column(
+            children: [
+              VerticalSpace(
+                spaceMultiplier: 0.1,
+              ),
+
+              ///buttons
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  PrimaryButton(
+                    removeArrowWidget: true,
+                    buttonWidthRatio: 0.4,
+                    buttonText:
+                        '${AppLocalizations.of(context)!.translate("trigger_api")}',
+                    onPressed: () {
+                      showLoadingDialog(context);
+                      context.read<SampleBlocBloc>().add(GetSampleBloc());
+                    },
+                  ),
+                  PrimaryButton(
+                    removeArrowWidget: true,
+                    buttonWidthRatio: 0.4,
+                    buttonText:
+                        '${AppLocalizations.of(context)!.translate("logout")}',
+                    onPressed: () {
+                      context
+                          .read<AuthenticationBloc>()
+                          .add(AuthenticationLogoutRequested());
+                    },
+                  ),
+                ],
+              ),
+              VerticalSpace(),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: characters.length,
+                  itemBuilder: (context, index) {
+                    final c = characters[index];
+                    return Card(
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ListTile(
+                            leading: Image.network(
+                              c.image!,
+                              width: 60,
+                              height: 60,
+                            ),
+                            title: Text(c.name!),
+                            subtitle: Text(c.species!),
+                            trailing: TextButton(
+                              onPressed: () {
+                                setState(
+                                    () => expanded[index] = !expanded[index]);
+                              },
+                              child: Text(
+                                expanded[index]
+                                    ? 'Hide Details'
+                                    : 'More Details',
+                              ),
+                            ),
                           ),
-                    VerticalSpace(),
-                    punchLine == ''
-                        ? Container()
-                        : Text(
-                            punchLine,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                                fontSize: 19,
-                                color: AppColors.primaryColor,
-                                fontFamily: "Satoshi-Bold"),
-                          ),
-                  ],
+                          if (expanded[index])
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 8),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Status: ${c.status!}'),
+                                  Text('Gender: ${c.gender!}'),
+                                  Text('Origin: ${c.origin!.name!}'),
+                                  Text('Location: ${c.location!.name!}'),
+                                ],
+                              ),
+                            )
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ),
             ],
